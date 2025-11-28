@@ -64,7 +64,18 @@ const ProductDetails = () => {
                     <h3 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-semibold text-[#333333] mb-4">
                         Shipping
                     </h3>
-                    <p className="text-sm sm:text-base text-[#333333]">{product.description}</p>
+                    <p className="text-sm sm:text-base text-[#333333]">
+                        Because our products are fresh, perishable microgreens, we follow a strict
+                        return and refund policy. 1. No Returns on Perishable Items We do not accept
+                        returns once the product is delivered. 2. Refund Eligibility Refunds are
+                        only provided in the following cases: Item received in damaged or spoiled
+                        condition Wrong product delivered Order cancelled BEFORE shipping 3. Refund
+                        Process You must report any issue within 2 hours of delivery with
+                        photo/video proof. After verification, a refund or replacement will be
+                        processed within 2–5 business days. 4. Non-Refundable Situations Customer
+                        not available at delivery Incorrect delivery address Product spoiled due to
+                        late pickup or improper storage Partial consumption of product
+                    </p>
                 </div>
             ),
         },
