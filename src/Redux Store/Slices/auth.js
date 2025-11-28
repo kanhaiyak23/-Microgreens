@@ -74,6 +74,44 @@ export const fetchUser = () => async dispatch => {
         return;
     }
 
+    // If user doesn't exist (new Google/OAuth user), create a new record
+    if (!existingUser) {
+        const { error: insertError } = await supabase.from("user").insert([
+            {
+                id: user.id,
+                email: user.email,
+                name: user.user_metadata?.full_name || user.email?.split("@")[0],
+                mobile_number: null, // Will be added later if needed
+            },
+        ]);
+
+        if (insertError) {
+            console.error("Error creating user in DB:", insertError);
+            return;
+        }
+
+        // Fetch the newly created user
+        const { data: newUser, error: newUserError } = await supabase
+            .from("user")
+            .select("*")
+            .eq("id", user.id)
+            .single();
+
+        if (newUserError) {
+            console.error("Error fetching new user:", newUserError);
+            return;
+        }
+
+        dispatch(setUserData(newUser)); // Dispatch new user data to Redux
+
+        // If the user has no phone number, prompt them to add one
+        if (!newUser?.mobile_number) {
+            dispatch(setPhoneRequired(true));
+        }
+
+        return;
+    }
+
     dispatch(setUserData(existingUser)); // Dispatch existing user data from DB
 
     // If the user has no phone number, prompt them to add one

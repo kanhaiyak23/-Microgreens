@@ -308,6 +308,11 @@ const Cart = () => {
                                                 : () => navigate("/address")
                                         }
                                     />
+                                    {!selectedAddress && (
+                                        <p className="text-red-500 text-sm mt-2 text-center">
+                                            Please select an address to continue
+                                        </p>
+                                    )}
                                 </div>
                             </div>
                         </div>

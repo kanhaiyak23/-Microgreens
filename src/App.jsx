@@ -42,7 +42,7 @@ function App() {
                 <Loading />
                 <NetworkStatus />
 
-                {/* {phoneRequired && <PhoneInputComponent />}   */}
+                {phoneRequired && <PhoneInputComponent />}
                 <RouterProvider
                     router={AppRouting}
                     future={{ v7_startTransition: true, v7_relativeSplatPath: true }}

@@ -219,7 +219,14 @@ const AddressForm = ({ onSuccess, onCancel }) => {
                         <CustomButton
                             variant="outline"
                             label="Cancel"
-                            onClick={onCancel}
+                            type="button"
+                            onClick={() => {
+                                if (onCancel) {
+                                    onCancel();
+                                } else {
+                                    navigate("/cart");
+                                }
+                            }}
                             className="px-6"
                         />
                         <CustomButton

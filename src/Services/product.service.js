@@ -9,7 +9,15 @@ async function getProductList() {
                 price, 
                 stock_quantity,
                 product_image(image_url), 
-                product_category_relation(category_id, category(id,title))
+                product_category_relation(category_id, category(id,title)),
+                summary,
+                sku,
+                
+                sale_price,
+                regular_price,
+                tags
+                
+                
             `);
 
         if (res?.data) {
@@ -17,10 +25,14 @@ async function getProductList() {
                 id: product.id,
                 title: product.title,
                 description: product.description,
-                price: product.price,
+                price: product.sale_price ?? product.price,
+                salePrice: product.sale_price,
                 images: product.product_image?.map(img => img.image_url) || [],
-                originalPrice: product.price,
+                originalPrice: product.regular_price ?? product.price,
                 quantity: product.stock_quantity,
+                summary: product.summary,
+                sku: product.sku,
+                tags: product.tags || [],
 
                 categories:
                     product.product_category_relation?.map(rel => ({
@@ -46,7 +58,12 @@ async function getProductById(id) {
                 id, 
                 title, 
                 description, 
-                price, 
+                price,
+                sale_price,
+                regular_price,
+                summary,
+                sku,
+                tags,
                 stock_quantity,
                 product_image(image_url), 
                 product_category_relation(category_id, category(id,title))
@@ -60,10 +77,15 @@ async function getProductById(id) {
                 id: res.data.id,
                 title: res.data.title,
                 description: res.data.description,
-                price: res.data.price,
+                price: res.data.sale_price ?? res.data.price,
+                salePrice: res.data.sale_price,
+                originalPrice: res.data.regular_price ?? res.data.price,
                 images: res.data.product_image?.map(img => img.image_url) || [], // Return all images as an array
                 originalPrice: res.data.price,
                 quantity: res.data.stock_quantity,
+                summary: res.data.summary,
+                sku: res.data.sku,
+                tags: res.data.tags || [],
 
                 categories:
                     res.data.product_category_relation?.map(rel => ({

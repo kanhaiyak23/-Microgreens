@@ -1,7 +1,7 @@
 import React from "react";
 
 import leaf from "../../../../assets/leaf.svg";
-
+import { Link } from "react-router-dom";
 const Appbar = () => {
     return (
         <>
@@ -91,7 +91,7 @@ const Appbar = () => {
                             </h3>
                             <div className="flex flex-col space-y-2">
                                 <a
-                                    href="tel:+918237676259"
+                                    href="tel:+918076419629"
                                     className="flex items-center hover:text-green-custom transition-colors"
                                 >
                                     <span className="mr-2 flex-shrink-0">
@@ -108,10 +108,10 @@ const Appbar = () => {
                                             />
                                         </svg>
                                     </span>
-                                    <span className="flex-grow truncate">+918237676259</span>
+                                    <span className="flex-grow truncate">+918076419629</span>
                                 </a>
                                 <a
-                                    href="mailto:lunawatmayur8@gmail.com"
+                                    href="mailto:kanhaiyakumarsingh086@gmail.com"
                                     className="flex items-center hover:text-green-custom transition-colors"
                                 >
                                     <span className="mr-2 flex-shrink-0">
@@ -130,7 +130,7 @@ const Appbar = () => {
                                             />
                                         </svg>
                                     </span>
-                                    <span className="flex-grow ">lunawatmayur8@gmail.com</span>
+                                    <span className="flex-grow ">kanhaiyakumarsingh086@gmail</span>
                                 </a>
                                 <div className="flex items-center">
                                     <span className="mr-2 flex-shrink-0">
@@ -147,7 +147,7 @@ const Appbar = () => {
                                             />
                                         </svg>
                                     </span>
-                                    <span className="flex-grow truncate">Pune, Maharashtra</span>
+                                    <span className="flex-grow truncate">sonipat, Haryana</span>
                                 </div>
                             </div>
                         </div>

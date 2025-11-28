@@ -4,6 +4,7 @@ import { useDispatch, useSelector } from "react-redux";
 import ProductCard from "./ProductCard";
 import { toast } from "react-toastify"; // Import toast
 import "react-toastify/dist/ReactToastify.css";
+import { warnToast } from "../../utils/toasts";
 import { SlidersHorizontal } from "lucide-react";
 import HeroSectionImage from "../../assets/ProductPage/productHero1.webp";
 import { CustomAccordion } from "../../components/common/CustomAccordion.jsx/CustomAccordion";
@@ -59,29 +60,29 @@ const ProductPage = () => {
     const onSignIn = () => {
         navigate(`/userLogin?redirect=${encodeURIComponent(location.pathname)}`);
     };
-    // const handleAddToCart = product => {
-    //     if (!isAuth) {
-    //         // Show modal
-    //         setIsOpen(true);
 
-    //         return;
-    //     }
-    //     //navigate to product descript page
+    const handleAddToCart = (e, product) => {
+        e.stopPropagation(); // Prevent card click navigation
 
-    //     // try {
-    //     //     dispatch(addToCart(product));
-    //     //     toast.success(`${product.title} added to cart!`, {
-    //     //         position: "top-right",
-    //     //         autoClose: 3000,
-    //     //         theme: "dark",
-    //     //     });
-    //     // } catch (error) {
-    //     //     toast.error("Failed to add product to cart!", {
-    //     //         position: "top-right",
-    //     //         autoClose: 3000,
-    //     //     });
-    //     // }
-    // };
+        if (!isAuth) {
+            warnToast("Please login first to add items to cart!");
+            return;
+        }
+
+        try {
+            dispatch(addToCart({ ...product, quantity: 1 }));
+            toast.success(`${product.title} added to cart!`, {
+                position: "top-right",
+                autoClose: 3000,
+                theme: "dark",
+            });
+        } catch (error) {
+            toast.error("Failed to add product to cart!", {
+                position: "top-right",
+                autoClose: 3000,
+            });
+        }
+    };
     const handleProductClick = product => {
         dispatch(selectProduct(product)); // Store selected product in Redux
         navigate(`/product/${product.id}`); // Navigate to product details page
@@ -274,7 +275,7 @@ const ProductPage = () => {
                                             title={product.title}
                                             price={product.price}
                                             originalPrice={product.originalPrice}
-                                            // onAddToCart={() => handleAddToCart(product)}
+                                            onAddToCart={e => handleAddToCart(e, product)}
                                             onClick={() => {
                                                 handleProductClick(product);
                                             }}

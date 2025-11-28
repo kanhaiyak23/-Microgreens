@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Star, Truck, RotateCcw, Minus, Plus, ChevronRight } from "lucide-react";
 import { selectSelectedProduct } from "../../Redux Store/Slices/products";
 import { useSelector, useDispatch } from "react-redux";
@@ -9,16 +9,25 @@ import "react-toastify/dist/ReactToastify.css";
 import VerticalTab from "../../components/common/VerticalTab/index";
 import ProductCard from "./ProductCard";
 import Grid from "../../components/layout/grid/Grid";
+import { PRODUCT_INFO, REFUND_POLICY, SHIPPING_POLICY } from "../../constants/siteContent";
+import { warnToast } from "../../utils/toasts";
 
 const ProductDetails = () => {
     const dispatch = useDispatch();
     const product = useSelector(selectSelectedProduct);
+    const isAuthenticated = useSelector(state => state.auth.isAuthenticated);
     const [selectedImage, setSelectedImage] = useState(0);
     const [quantity, setQuantity] = useState(1);
     const [activeTab, setActiveTab] = useState(0);
     const selectAllProducts = useSelector(state => state.products.products);
 
     const handleAddToCart = product => {
+        // Check if user is authenticated
+        if (!isAuthenticated) {
+            warnToast("Please login first to add items to cart!");
+            return;
+        }
+
         try {
             dispatch(addToCart({ ...product, quantity }));
             toast.success(`${product.title} added to cart!`, {
@@ -40,6 +49,30 @@ const ProductDetails = () => {
             dispatch(updateQuantity({ id: product.id, quantity: newQuantity }));
         }
     };
+    const descriptionText = product?.description?.trim()?.length
+        ? product.description
+        : PRODUCT_INFO.description;
+    const highlightFeatures = PRODUCT_INFO.features;
+    const usageGuidelines = PRODUCT_INFO.usage;
+
+    const renderPolicySections = policy => (
+        <div className="space-y-4">
+            <p className="text-sm text-gray-600">{policy.intro}</p>
+            {policy.sections.map(section => (
+                <div key={section.heading} className="space-y-2">
+                    <h4 className="text-base font-semibold text-gray-900">{section.heading}</h4>
+                    {section.content && <p className="text-sm text-gray-600">{section.content}</p>}
+                    {section.items && (
+                        <ul className="list-disc pl-5 space-y-1 text-sm text-gray-600">
+                            {section.items.map(item => (
+                                <li key={item}>{item}</li>
+                            ))}
+                        </ul>
+                    )}
+                </div>
+            ))}
+        </div>
+    );
 
     const tabs = [
         {
@@ -51,7 +84,23 @@ const ProductDetails = () => {
                     <h3 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-semibold text-[#333333] mb-4">
                         Summary
                     </h3>
-                    <p className="text-sm sm:text-base text-[#333333]">{product.description}</p>
+                    <p className="text-sm sm:text-base text-[#333333]">{descriptionText}</p>
+                    <div className="mt-6">
+                        <h4 className="text-lg font-semibold mb-3 text-[#333333]">Features</h4>
+                        <ul className="list-disc pl-5 space-y-2 text-sm text-[#333333]">
+                            {highlightFeatures.map(feature => (
+                                <li key={feature}>{feature}</li>
+                            ))}
+                        </ul>
+                    </div>
+                    <div className="mt-6">
+                        <h4 className="text-lg font-semibold mb-3 text-[#333333]">Usage</h4>
+                        <ul className="list-disc pl-5 space-y-2 text-sm text-[#333333]">
+                            {usageGuidelines.map(step => (
+                                <li key={step}>{step}</li>
+                            ))}
+                        </ul>
+                    </div>
                 </div>
             ),
         },
@@ -64,18 +113,15 @@ const ProductDetails = () => {
                     <h3 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-semibold text-[#333333] mb-4">
                         Shipping
                     </h3>
-                    <p className="text-sm sm:text-base text-[#333333]">
-                        Because our products are fresh, perishable microgreens, we follow a strict
-                        return and refund policy. 1. No Returns on Perishable Items We do not accept
-                        returns once the product is delivered. 2. Refund Eligibility Refunds are
-                        only provided in the following cases: Item received in damaged or spoiled
-                        condition Wrong product delivered Order cancelled BEFORE shipping 3. Refund
-                        Process You must report any issue within 2 hours of delivery with
-                        photo/video proof. After verification, a refund or replacement will be
-                        processed within 2–5 business days. 4. Non-Refundable Situations Customer
-                        not available at delivery Incorrect delivery address Product spoiled due to
-                        late pickup or improper storage Partial consumption of product
-                    </p>
+                    <div className="space-y-6">
+                        {renderPolicySections(SHIPPING_POLICY)}
+                        <div className="border-t border-gray-200 pt-4">
+                            <h3 className="text-xl font-semibold text-[#333333] mb-4">
+                                Return & Refund Policy
+                            </h3>
+                            {renderPolicySections(REFUND_POLICY)}
+                        </div>
+                    </div>
                 </div>
             ),
         },
@@ -88,7 +134,12 @@ const ProductDetails = () => {
                     <h3 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-semibold text-[#333333] mb-4">
                         Technical Details
                     </h3>
-                    <p className="text-sm sm:text-base text-[#333333]">{product.description}</p>
+                    <p className="text-sm sm:text-base text-[#333333]">
+                        Wheatgrass microgreens are naturally rich in vitamins A, C, and E along with
+                        iron, magnesium, amino acids, antioxidants, and chlorophyll. Each tray is
+                        grown using clean water and pesticide-free seeds to preserve their potent
+                        nutritional profile.
+                    </p>
                 </div>
             ),
         },
@@ -101,7 +152,13 @@ const ProductDetails = () => {
                     <h3 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-semibold text-[#333333] mb-4">
                         Additional Info
                     </h3>
-                    <p className="text-sm sm:text-base text-[#333333]">{product.description}</p>
+                    <p className="text-sm sm:text-base text-[#333333]">
+                        {" "}
+                        Keep refrigerated immediately after delivery and rinse gently before
+                        consuming. For the best juicing or smoothie experience, pair wheatgrass with
+                        citrus notes or blend into detox drinks. Delivered in eco-friendly packaging
+                        to minimize waste.
+                    </p>
                 </div>
             ),
         },
@@ -205,6 +262,26 @@ const ProductDetails = () => {
                         <div className="mb-6">
                             <span className="text-green-600 font-medium">In Stock</span>
                         </div>
+                        <div className="bg-gray-50 border border-gray-100 rounded-2xl p-5 space-y-3 mb-8">
+                            <h3 className="text-lg font-semibold text-gray-900">
+                                Why you'll love it
+                            </h3>
+                            <ul className="list-disc pl-5 text-sm text-gray-700 space-y-1">
+                                {highlightFeatures.map(feature => (
+                                    <li key={feature}>{feature}</li>
+                                ))}
+                            </ul>
+                            <div className="border-t border-gray-200 pt-3">
+                                <h4 className="text-sm font-semibold text-gray-800 mb-2">
+                                    Usage Tips
+                                </h4>
+                                <ul className="list-disc pl-5 text-sm text-gray-700 space-y-1">
+                                    {usageGuidelines.map(step => (
+                                        <li key={step}>{step}</li>
+                                    ))}
+                                </ul>
+                            </div>
+                        </div>
 
                         {/* Quantity and Add to Cart */}
                         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 mb-8">
@@ -247,7 +324,7 @@ const ProductDetails = () => {
                         </div>
                         <div className="flex items-center gap-3">
                             <RotateCcw className="w-5 h-5 md:w-6 md:h-6 text-gray-600" />
-                            <span className="text-sm md:text-base">7 Days Return Policy</span>
+                            <span className="text-sm md:text-base">No return policy</span>
                         </div>
                     </div>
                 </div>
